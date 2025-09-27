@@ -1,0 +1,108 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook original-version='2022.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <document-format-change-history>
+    <document-format-change from='10.5' to='2022.1'/>
+  </document-format-change-history>
+  <datasources>
+    <datasource name='same_day_delivery' version='18.1'>
+      <connection class='textscan' dbname='same_day_delivery_analysis.csv' authentication='auth-none' />
+      <aliases enabled='yes' />
+      <column name='[order_id]' datatype='string' role='dimension' type='nominal' />
+      <column name='[customer_id]' datatype='string' role='dimension' type='nominal' />
+      <column name='[order_date]' datatype='date' role='dimension' type='ordinal' />
+      <column name='[delivery_type]' datatype='string' role='dimension' type='nominal' />
+      <column name='[product_category]' datatype='string' role='dimension' type='nominal' />
+      <column name='[region]' datatype='string' role='dimension' type='nominal' />
+      <column name='[order_amount]' datatype='real' role='measure' type='quantitative' />
+      <column name='[delivery_cost]' datatype='real' role='measure' type='quantitative' />
+      <column name='[profit]' datatype='real' role='measure' type='quantitative' />
+      <column name='[is_returned]' datatype='integer' role='measure' type='quantitative' />
+      <column name='[repeat_order_flag]' datatype='integer' role='measure' type='quantitative' />
+
+      <!-- Calculated fields -->
+      <column name='[Return Rate]' datatype='real' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='SUM([is_returned]) / COUNT([order_id])' />
+        <default-format>
+          <number-format format='percentage' decimal='1'/>
+        </default-format>
+      </column>
+      <column name='[Repeat Rate]' datatype='real' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='SUM([repeat_order_flag]) / COUNT([order_id])' />
+        <default-format>
+          <number-format format='percentage' decimal='1'/>
+        </default-format>
+      </column>
+      <column name='[Avg Profit per Order]' datatype='real' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='AVG([profit])' />
+        <default-format>
+          <number-format format='currency' currency='USD' negative-style='minus' decimal='2' />
+        </default-format>
+      </column>
+    </datasource>
+  </datasources>
+
+  <worksheets>
+    <worksheet name='KPI Summary'>
+      <table>
+        <view>
+          <datasource-dependencies datasource='same_day_delivery'>
+            <column instance='[Avg Profit per Order]' />
+            <column instance='[Return Rate]' />
+            <column instance='[Repeat Rate]' />
+            <column instance='[delivery_type]' />
+          </datasource-dependencies>
+        </view>
+      </table>
+    </worksheet>
+
+    <worksheet name='Profit by Delivery Type'>
+      <table>
+        <view>
+          <datasource-dependencies datasource='same_day_delivery'>
+            <column instance='[delivery_type]' />
+            <column instance='[Avg Profit per Order]' />
+            <column instance='[Return Rate]' />
+          </datasource-dependencies>
+        </view>
+      </table>
+    </worksheet>
+
+    <worksheet name='Regional Profit Heatmap'>
+      <table>
+        <view>
+          <datasource-dependencies datasource='same_day_delivery'>
+            <column instance='[region]' />
+            <column instance='[delivery_type]' />
+            <column instance='[Avg Profit per Order]' />
+          </datasource-dependencies>
+        </view>
+      </table>
+    </worksheet>
+
+    <worksheet name='Profit vs Repeat Rate'>
+      <table>
+        <view>
+          <datasource-dependencies datasource='same_day_delivery'>
+            <column instance='[Avg Profit per Order]' />
+            <column instance='[Repeat Rate]' />
+            <column instance='[delivery_type]' />
+          </datasource-dependencies>
+        </view>
+      </table>
+    </worksheet>
+  </worksheets>
+
+  <dashboards>
+    <dashboard name='Delivery Tradeoffs'>
+      <zones>
+        <zone type='layout-container' name='root'>
+          <zone type='worksheet' name='KPI Summary' />
+          <zone type='worksheet' name='Profit by Delivery Type' />
+          <zone type='worksheet' name='Profit vs Repeat Rate' />
+          <zone type='worksheet' name='Regional Profit Heatmap' />
+        </zone>
+      </zones>
+    </dashboard>
+  </dashboards>
+
+</workbook>
